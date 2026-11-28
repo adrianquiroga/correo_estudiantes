@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registro de Gratuidad</title>
+  <title>Registro de Respuesta</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
     .card { background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-width: 440px; width: 100%; }
@@ -17,9 +17,9 @@
 </head>
 <body>
   <div class="card">
-    <h2>¡Respuesta registrada!</h2>
+    <h2 id="titulo">¡Respuesta registrada!</h2>
     <div id="badge" class="badge">Cargando...</div>
-    <p style="font-size:14px; color:#555; margin-top:0;">Ya guardamos tu estado. Puedes cerrar esta pestaña o dejarnos una observación:</p>
+    <p id="submsg" style="font-size:14px; color:#555; margin-top:0;">Ya guardamos tu estado. Puedes cerrar esta pestaña o dejarnos una observación:</p>
     <label for="obs">Observaciones (opcional):</label>
     <textarea id="obs" placeholder="Escribe aquí si tienes alguna duda, novedad o comentario..."></textarea>
     <button id="btnGuardar" onclick="enviarObs()">Guardar observación</button>
@@ -27,16 +27,23 @@
   </div>
 
   <script>
-    // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT:
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymxzMoYBCdEg0dfmrDvqfT0f9FIJjeOSwLtL6VbXIs9ImDVVx5Sd9lzhhEPWtGXb-a/exec";
 
     const params = new URLSearchParams(window.location.search);
     const email = params.get("email") || "";
     const opcion = params.get("opcion") || "";
+    const titulo = params.get("titulo");
+    const submsg = params.get("msg");
 
+    if (titulo) {
+      document.title = titulo;
+      document.getElementById("titulo").innerText = titulo;
+    }
+    if (submsg) {
+      document.getElementById("submsg").innerText = submsg;
+    }
     document.getElementById("badge").innerText = opcion || "Opción recibida";
 
-    // Envía la opción en segundo plano sin cookies de Google
     if (email && opcion) {
       fetch(`${APPS_SCRIPT_URL}?email=${encodeURIComponent(email)}&opcion=${encodeURIComponent(opcion)}`, { mode: "no-cors" });
     }
