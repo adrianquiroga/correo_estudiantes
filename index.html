@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Gratuidad</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
+    .card { background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-width: 440px; width: 100%; }
+    h2 { color: #1e7e34; margin-top: 0; font-size: 20px; }
+    .badge { display: inline-block; background: #e9f5ec; color: #1e7e34; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 14px; margin-bottom: 16px; }
+    label { display: block; font-size: 14px; color: #444; margin-bottom: 6px; font-weight: bold; }
+    textarea { width: 100%; height: 90px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; font-size: 14px; box-sizing: border-box; resize: vertical; }
+    button { margin-top: 12px; width: 100%; background: #0056b3; color: #fff; border: none; padding: 12px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    #msg { margin-top: 12px; font-size: 14px; color: #1e7e34; font-weight: bold; display: none; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>¡Respuesta registrada!</h2>
+    <div id="badge" class="badge">Cargando...</div>
+    <p style="font-size:14px; color:#555; margin-top:0;">Ya guardamos tu estado. Puedes cerrar esta pestaña o dejarnos una observación:</p>
+    <label for="obs">Observaciones (opcional):</label>
+    <textarea id="obs" placeholder="Escribe aquí si tienes alguna duda, novedad o comentario..."></textarea>
+    <button id="btnGuardar" onclick="enviarObs()">Guardar observación</button>
+    <div id="msg">✅ Observación guardada. ¡Muchas gracias!</div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT:
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymxzMoYBCdEg0dfmrDvqfT0f9FIJjeOSwLtL6VbXIs9ImDVVx5Sd9lzhhEPWtGXb-a/exec";
+
+    const params = new URLSearchParams(window.location.search);
+    const email = params.get("email") || "";
+    const opcion = params.get("opcion") || "";
+
+    document.getElementById("badge").innerText = opcion || "Opción recibida";
+
+    // Envía la opción en segundo plano sin cookies de Google
+    if (email && opcion) {
+      fetch(`${APPS_SCRIPT_URL}?email=${encodeURIComponent(email)}&opcion=${encodeURIComponent(opcion)}`, { mode: "no-cors" });
+    }
+
+    function enviarObs() {
+      const texto = document.getElementById("obs").value.trim();
+      const btn = document.getElementById("btnGuardar");
+      if (!texto) return;
+      btn.disabled = true;
+      btn.innerText = "Guardando...";
+
+      fetch(`${APPS_SCRIPT_URL}?email=${encodeURIComponent(email)}&obs=${encodeURIComponent(texto)}`, { mode: "no-cors" })
+        .then(() => {
+          document.getElementById("msg").style.display = "block";
+          btn.style.display = "none";
+          document.getElementById("obs").disabled = true;
+        });
+    }
+  </script>
+</body>
+</html>
